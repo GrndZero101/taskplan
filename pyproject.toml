@@ -1,0 +1,124 @@
+[project]
+name = "taskplan"
+version = "0.10.0"
+description = "Task planner for Agentic and Human workflow. Replace bespoke TODO.md and PLAN.md type files"
+readme = "README.md"
+authors = [
+    { name = "Tim Longbottom" }
+]
+requires-python = ">=3.15"
+license = "MIT"
+dependencies = [
+    "filelock>=4.2.12",
+    "loguru>=0.7.3",
+    "pydantic>=2.13.4",
+    "pydantic-settings>=2.15.0",
+    "pyyaml>=6.0.3",
+    "rich>=15.0.0",
+    "tomli-w>=1.2.0",
+    "typer>=0.27.0",
+]
+
+[project.scripts]
+tp = "taskplan.cli:main"
+taskplan = "taskplan.cli:main"
+
+[project.optional-dependencies]
+templates = [
+    "jinja2>=3.1.6",
+]
+tui = [
+    "textual>=8.2.8",
+]
+
+# uv asks for an upper bound here and warns on every build once uv itself passes it, so the bound
+# moves up with each uv minor release. The generation tests fail when the uv running them is outside
+# it, which is the signal to raise both numbers.
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "debugpy>=1.8.21",
+    "jinja2>=3.1.6",
+    "psutil>=7.2.2",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.8.0",
+    "textual-dev>=1.8.0",
+]
+
+# ---------------------------------------------------------------------------
+# ruff — the rules live in ruff-base.toml, which the base template owns
+# ---------------------------------------------------------------------------
+# Add only `extend-*` keys here. A `select` or `per-file-ignores` of this file's own would replace
+# the base's lists, dropping the whole rule set and the tools/ exemptions.
+[tool.ruff]
+extend = "ruff-base.toml"
+target-version = "py315"
+
+# `B008` would tell a model to hoist `= typer.Option(...)` into a module-level singleton, which is
+# the wrong fix for typer. The convention hook's `typer-default` rule refuses that form instead and
+# names the right one, `Annotated`. `B008` stays on for everything else.
+[tool.ruff.lint.extend-per-file-ignores]
+# The screenshot tool builds its demo by running tp and git as their own processes, each with the
+# demo's environment rather than this machine's: spawning them is its purpose. Every command is a
+# literal list, never a shell string, and git is found on PATH deliberately.
+"tools/tui_screenshots.py" = [
+    "subprocess-without-shell-equals-true",
+    "start-process-with-partial-path",
+]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Argument", "typer.Option"]
+
+# ---------------------------------------------------------------------------
+# rumdl — markdown lint + format, mirrors ruff's check/fmt split
+# ---------------------------------------------------------------------------
+[tool.rumdl]
+line-length = 100
+respect-gitignore = true
+exclude = [".venv", "node_modules"]
+
+[tool.rumdl.MD013]
+code_blocks = false  # never wrap code
+tables = false
+reflow = true         # rumdl fmt wraps a long line, rather than only reporting it
+
+# ---------------------------------------------------------------------------
+# ty — replaces mypy
+# ---------------------------------------------------------------------------
+[tool.ty.src]
+exclude = [".claude"]  # see extend-exclude in ruff-base.toml
+
+[tool.ty.environment]
+# tools/ is not a package, so ty needs it named explicitly to resolve its tests.
+extra-paths = ["tools"]
+
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+# importlib: a test in tests/ may share a basename with one in tools/tests/ (test_gate.py, say),
+# which the default mode forbids with no __init__.py; and sys.path is left alone. Not for speed.
+# `-n auto`: one xdist worker per physical core (psutil counts them; SMT threads measured slower).
+# worksteal: an idle worker takes queued tests from a busy one, so a few slow tests don't serialise
+# the end of the run. A debugger needs the tests in-process: pass `-n 0`, as
+# tools/debug_pytest.py and the VS Code pytest launches do.
+addopts = "-x --tb=short --import-mode=importlib -n auto --dist worksteal"
+# Named one by one rather than `strict = true`, which also adopts every strictness option a later
+# pytest adds: the same reason ruff's preview rules are listed by code above.
+strict_config = true                # a typo in this section is an error, not a silent no-op
+strict_markers = true               # an unregistered marker is an error, not a new marker
+strict_xfail = true                 # an xfail that starts passing fails, so it gets removed
+strict_parametrization_ids = true   # two parametrized cases with the same id are an error
+# A deprecation in typer, pydantic or anything else fails a test the day it appears, rather than
+# the code breaking at the dependency's next major version. Silence a specific, understood warning
+# with its own "ignore:..." line below this one; never remove this line.
+filterwarnings = ["error"]
+# tests/ is the product's suite. tools/tests/ tests the template's machinery — the hooks and the
+# conventions checker — kept apart so tests/ holds only what a new test should be modelled on.
+testpaths = ["tests", "tools/tests"]
+# tools/ so the hooks' tests import them; the root so a test imports a uv script as scripts.<name>.
+pythonpath = ["tools", "."]

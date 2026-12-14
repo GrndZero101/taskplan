@@ -1,0 +1,20 @@
+# This file records the answers given when the project was generated.
+# `copier update --trust` reads it to re-apply template changes; add `--defaults` to keep these
+# answers without being asked, which a shell that is not a real console (an agent's, or Git Bash
+# on Windows) needs. Do not delete it, and do not edit it by hand — copier overwrites it on every
+# update.
+_commit: 6b1f569
+_src_path: gh:GrndZero101/python-template-cli-typer
+author_email: ''
+author_name: Tim Longbottom
+base_template: gh:GrndZero101/python-template-base
+ci: github
+copyright_holder: Tim Longbottom
+copyright_year: '2026'
+license: MIT
+package_name: taskplan
+project_description: Task planner for Agentic and Human workflow. Replace bespoke
+    TODO.md and PLAN.md type files
+project_name: taskplan
+python_version: '3.15'
+script_name: taskplan

@@ -1,0 +1,112 @@
+# ruff's shared configuration, owned by the base template. A project's pyproject.toml reaches it
+# with `extend = "ruff-base.toml"` under [tool.ruff] and may then add only `extend-*` keys: its own
+# `select` or `per-file-ignores` would replace the lists here, dropping the whole rule set and the
+# tools/ exemptions. `target-version` is the one scalar that stays in pyproject.toml, because it
+# follows the project's Python floor.
+#
+# ruff is the only tool that merges configuration files. pytest, ty and rumdl take the first file
+# they find and merge nothing, so their settings live in pyproject.toml and repeat in each project.
+
+# ---------------------------------------------------------------------------
+# ruff — replaces black, isort, flake8, pylint, bandit, pyupgrade
+# ---------------------------------------------------------------------------
+line-length = 100
+# Skill reference files are templates for code that lives elsewhere: they import modules that
+# exist only once copied, and tests there need tests/'s exemptions. The generation tests copy them
+# where they belong and gate them there; the conventions hook and ty skip them likewise.
+extend-exclude = [".claude"]
+preview = true  # required: several rules below are preview rules, and `ignore` names rules
+
+[lint]
+# Preview rules are opted into one by one, by code. Selected through a prefix, every preview rule a
+# ruff release adds under it arrives with the upgrade — 124 of them on 0.16.10 — so a version bump
+# alone could change what the gate blocks, or rewrite suppression comments mid-gate.
+explicit-preview-rules = true
+select = [
+    "E", "W", "F", "I", "UP", "N",     # core, imports, modernization, naming
+    "D", "ANN",                        # docstrings + annotations
+    "B",                               # bugbear — B023 loop-var closure capture
+    "C4", "SIM", "PERF", "FURB", "RUF",
+    "RET",                             # RET505 no else-after-return -> guard clauses
+    "TRY", "EM", "BLE",                # exception hygiene, intact tracebacks
+    "LOG", "G", "T20",                 # logging correctness; T20 bans print
+    "PTH", "DTZ", "ARG", "SLF", "FBT", "PT", "S",
+    "PL", "C90",                       # the complexity dials below
+    # Preview rules, each chosen. The first four back rows of CLAUDE.md's enforcement table:
+    "PLR1702", "PLR0914",              # too-many-nested-blocks, too-many-locals
+    "PLW1514",                         # unspecified-encoding
+    "PLC2701",                         # import-private-name
+    # The rest are bug detectors: mutating the list being looped over, `dict` iterated without
+    # `.items()`, a set modified while iterating it, a mutable dataclass default shared between
+    # instances, eager formatting in a logging call, and a context manager whose cleanup is skipped
+    # when the body raises.
+    "B909", "PLE1141", "PLE4703", "RUF045", "RUF065", "RUF075",
+    # Docstring sections (D23): Google style, below, drops D401, so it is selected again; every
+    # docstring here is imperative. The DOC rules check the sections a docstring has against the
+    # code: an exception raised and not listed under `Raises:`, a `Returns:` or `Yields:` that is
+    # missing or describes nothing, a parameter listed that does not exist. No ruff rule demands
+    # an `Args:`, `Returns:` or `Yields:` section; `tools/check_conventions.py` does.
+    "D401",
+    "DOC102", "DOC201", "DOC202", "DOC402", "DOC403", "DOC501", "DOC502",
+]
+# ruff 0.16 wants rule names rather than codes here, which reads better anyway.
+ignore = [
+    # docstrings required on public functions/classes, not on every module
+    "undocumented-public-module",
+    "undocumented-public-package",
+    "undocumented-magic-method",
+    "undocumented-public-init",
+    # the formatter owns line length
+    "line-too-long",
+    # conflict with the formatter
+    "missing-trailing-comma",
+    "single-line-implicit-string-concatenation",
+    # redundant with EM (which already forces messages out of the raise)
+    "raise-vanilla-args",
+    # PERF401 and PERF403 turn a loop that appends into a comprehension. CLAUDE.md's "Name
+    # intermediate values" asks for the loop where there is logic worth inspecting (D24).
+    "manual-list-comprehension",
+    "manual-dict-comprehension",
+]
+# Reported, never auto-removed. The edit-time gate runs `--fix` after every save, so an import
+# added one edit ahead of its first use would be deleted before that use lands.
+unfixable = ["unused-import"]
+
+# The maintainability dials. These are what indirectly penalise nested helpers:
+# a nested def consumes a local slot and its body inflates the parent.
+[lint.mccabe]
+max-complexity = 8
+
+[lint.pydocstyle]
+# Google style: `Args:`, `Returns:`, `Yields:` and `Raises:` sections (D23). The convention also
+# settles each pair of conflicting rules, D203 against D211 and D212 against D213.
+convention = "google"
+
+[lint.pylint]
+max-nested-blocks = 3
+max-locals = 12
+max-statements = 40
+max-args = 5
+max-branches = 10
+max-returns = 6
+
+[lint.per-file-ignores]
+# Tests assert, use bare literals, and poke at internals — all fine there. They also seed their
+# own `random.Random(seed)`, as CLAUDE.md asks, which S311 would flag as weak cryptography.
+"tests/**" = [
+    "assert", "D", "DOC", "ANN", "magic-value-comparison", "SLF",
+    "suspicious-non-cryptographic-random-usage",
+]
+"tools/tests/**" = [
+    "assert", "D", "DOC", "ANN", "magic-value-comparison", "SLF",
+    "suspicious-non-cryptographic-random-usage",
+]
+# The checker's whole job is printing findings, to stderr.
+"tools/**" = ["T20"]
+# Invoking an external tool IS this module's purpose, so the subprocess warnings cannot be
+# designed away. The command is built from a literal list, never a shell string, and `prek`
+# is resolved from PATH deliberately so the hook follows whatever uv installed.
+"tools/gate.py" = [
+    "subprocess-without-shell-equals-true",
+    "start-process-with-partial-path",
+]

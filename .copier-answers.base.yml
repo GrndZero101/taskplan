@@ -1,0 +1,16 @@
+# This file records the answers given when the base layer was applied to this project.
+# `copier update --trust -a .copier-answers.base.yml` reads it to re-apply base changes; add
+# `--defaults` to keep these answers without being asked, which a shell that is not a real console
+# (an agent's, or Git Bash on Windows) needs. Do not delete it, and do not edit it by hand — copier
+# overwrites it on every update. The use case's answers are in .copier-answers.yml, which a plain
+# `copier update --trust` reads.
+_commit: 71ecad8
+_src_path: gh:GrndZero101/python-template-base
+author_email: ''
+author_name: Tim Longbottom
+ci: github
+copyright_holder: Tim Longbottom
+copyright_year: '2026'
+license: MIT
+project_name: taskplan
+python_version: '3.15'

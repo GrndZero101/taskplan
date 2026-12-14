@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environments
+.venv/
+venv/
+
+# Deliberate override for the PreToolUse branch guard (see CLAUDE.md > Branching)
+.allow-main-edit
+
+# One line per gate run, read by the benchmark (see tools/gate_log.py)
+.gate.log
+
+# Agent worktrees: whole copies of the repo, which ty would otherwise check on every commit
+.claude/worktrees/
+
+# Tool caches
+.ruff_cache/
+.pytest_cache/
+.ty_cache/
+.rumdl_cache/
+.coverage
+htmlcov/

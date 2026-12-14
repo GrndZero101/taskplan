@@ -1,0 +1,232 @@
+/* Every tab's frame: the tab bar, a title line on some, the body, the footer. */
+/* The tab bar: a pill per tab (`tabs.py`), each a click target that keeps its own colours. */
+.tab-bar {
+    height: 1;
+    background: $panel;
+}
+
+/* A tab's table (the projects, the queue, a project's tree) beside its detail pane. */
+.body {
+    height: 1fr;
+}
+
+#queue, #unlock, #project-tree, .list {
+    width: 3fr;
+}
+
+/* One project, or one unlock chain: its title line over the screen. The unlock title is the target, then the summary on a line of its
+   own; it wraps rather than clip, so its counts are never cut off. */
+#project-title, #unlock-title {
+    height: 1;
+    padding: 0 1;
+    text-style: bold;
+}
+
+#unlock-title {
+    height: auto;
+}
+
+/* The projects fill the column; the untracked line sits under them. */
+#projects {
+    height: 1fr;
+}
+
+#summary {
+    height: auto;
+    padding: 0 1;
+}
+
+#waiting {
+    height: auto;
+    padding: 0 1;
+    text-style: bold;
+}
+
+#waiting:focus {
+    background: $boost;
+}
+
+#untracked {
+    height: auto;
+    padding: 0 1;
+    color: $text-muted;
+}
+
+.detail {
+    width: 2fr;
+    padding: 0 1;
+}
+
+/* The line between the list and the detail pane; drag it to resize them. */
+.divider {
+    width: 1;
+    height: 1fr;
+    border-left: solid $primary;
+}
+
+.divider:hover {
+    border-left: solid $accent;
+}
+
+/* The detail panel: the title, the fields, the action row, then the runbook, which scrolls. */
+.detail-title {
+    text-style: bold;
+}
+
+.detail-header {
+    color: $text-muted;
+}
+
+/* The action row: which-key style chips (`action_links.py`), each a click target. */
+.detail-row {
+    margin-bottom: 1;
+}
+
+.detail-scroll {
+    height: 1fr;
+}
+
+.detail-markdown {
+    padding: 0;
+    margin: 0;
+}
+
+/* A code block wraps inside the pane, a long URL folded across lines, rather than run off its
+   edge: the pane cannot scroll sideways. `c` and the block's number still copy it as written.
+   It stands out as a block in the theme's own colours: a panel background, an accent bar down
+   its left edge, and the theme's foreground, where Textual's fixed light grey is unreadable on
+   a light theme. */
+.detail-markdown MarkdownFence {
+    overflow-x: hidden;
+    background: $panel;
+    color: $foreground;
+    border-left: outer $accent;
+}
+
+.detail-markdown MarkdownFence > Label {
+    width: 1fr;
+    text-wrap: wrap;
+    text-overflow: fold;
+    padding: 0 1 1 1;
+}
+
+/* The bar over each code block: `[n] language` on the left, `⧉ copy` and `▶ send` on the right.
+   The current block's bar, the one `c j`, `c k` and `c c` go from, takes the accent colour. */
+.detail-markdown .block-header {
+    height: 1;
+    padding: 0 1;
+    background: $boost;
+}
+
+.detail-markdown .block-title {
+    width: 1fr;
+    color: $text-muted;
+}
+
+.detail-markdown .block-buttons {
+    width: auto;
+    color: $text-accent;
+}
+
+.detail-markdown MarkdownFence.-current .block-header {
+    background: $accent 30%;
+}
+
+.detail-markdown MarkdownFence.-current .block-title {
+    color: $text;
+    text-style: bold;
+}
+
+/* Narrower than 100 columns, the detail pane moves under the list, which keeps the full width so
+   no id, count or label is cut. */
+.body.stacked {
+    layout: vertical;
+}
+
+.body.stacked > #queue, .body.stacked > #unlock, .body.stacked > #project-tree,
+.body.stacked > .list {
+    width: 1fr;
+    height: 2fr;
+}
+
+.body.stacked > .detail {
+    width: 1fr;
+    height: 1fr;
+}
+
+.body.stacked > .divider {
+    width: 1fr;
+    height: 1;
+    border-left: none;
+    border-top: solid $primary;
+}
+
+.body.stacked > .divider:hover {
+    border-left: none;
+    border-top: solid $accent;
+}
+
+/* The projects' figures need the width more than the project's detail does: at 80 columns the
+   table keeps three quarters, enough for a project's name, Done, Miles and the four counts. */
+#projects-detail {
+    width: 1fr;
+}
+
+ModalScreen {
+    align: center middle;
+}
+
+.dialog {
+    width: 70%;
+    height: auto;
+    padding: 1 2;
+    border: thick $primary;
+    background: $surface;
+}
+
+/* A two-key menu: its lines sit flush in the dialog, like the plain list they replaced; a click on
+   a line, or Enter on the highlighted one, runs it. */
+.chord-menu OptionList {
+    border: none;
+    padding: 0;
+    height: auto;
+    max-height: 20;
+    background: transparent;
+}
+
+/* The help fits any screen from 80 by 24: its table scrolls inside the dialog, and takes the rows
+   the hint under it leaves, so the hint always shows; it is wide enough for every line at 80. */
+#help-dialog {
+    width: 100%;
+    max-width: 120;
+    height: 90%;
+    padding: 0 1;
+}
+
+/* The insights panel: wide enough for an item's id, a cut title and what it frees, and as tall as
+   its sections; a narrower terminal gets all of its width. */
+#insights-dialog {
+    width: 96;
+    max-width: 100%;
+    max-height: 90%;
+    overflow-y: auto;
+}
+
+#insights-first {
+    border: none;
+    padding: 0;
+    height: auto;
+    max-height: 7;
+    background: transparent;
+}
+
+#help-keys {
+    height: 1fr;
+}
+
+/* The find bar, under the body: one line, hidden until `/`. */
+.find-bar {
+    height: 1;
+    border: none;
+    padding: 0 1;
+}

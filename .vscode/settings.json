@@ -1,0 +1,22 @@
+{
+  // Make the editor report exactly what the hooks report.
+  // No python.defaultInterpreterPath: the venv is .venv/Scripts on Windows and .venv/bin
+  // everywhere else, and no single value covers both. The Python extension finds
+  // ${workspaceFolder}/.venv by itself on every platform.
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
+    }
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "rvben.rumdl",
+    "editor.formatOnSave": true
+  },
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true
+}

@@ -1,0 +1,19 @@
+# Plan index — taskplan
+
+- [Board](board.md)
+
+## Tasks
+
+- [M-0001](tasks/M-0001.md) Auth — todo
+- [M-0002](tasks/M-0002.md) Billing — todo
+- [T-0001](tasks/T-0001.md) Session model — done
+- [T-0002](tasks/T-0002.md) OAuth callback — doing
+- [T-0003](tasks/T-0003.md) Token refresh — blocked
+- [T-0004](tasks/T-0004.md) Write README — todo
+- [T-0005](tasks/T-0005.md) Old idea — cancelled
+- [T-0006](tasks/T-0006.md) Invoices — todo
+
+## Docs
+
+- [D-0001](docs/D-0001.md) Auth spec — approved
+- [D-0002](docs/D-0002.md) Billing notes — draft

@@ -1,0 +1,13 @@
+prefix = "T"
+milestone_prefix = "M"
+doc_prefix = "D"
+verify_timeout = 600
+verify_shell = "bash"
+require_verify = true
+allow_skip_verify = true
+max_stop_blocks = 5
+claude_skill_scope = "user"
+require_parent = "all"
+claude_stop_hook = false
+claude_loop_script = false
+features = ["decisions", "owner", "parked", "status-since"]
