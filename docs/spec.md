@@ -283,7 +283,7 @@ prompt; missing required input is an error.
 | `tp init [--prefix T]` | Create `.plan/` with config and empty files; idempotent |
 | `tp add TITLE [--kind] [--parent] [--dep ID]... [--priority N] [--verify CMD] [--accept TEXT]... [--doc ID]... [--ref PATH]... [--tag T]... [--meta k=v]... [--desc TEXT \| --desc-file PATH]` | Create a task; prints its id |
 | `tp add --from-file tasks.yaml` | Bulk-create from YAML/JSON (supports symbolic deps between new tasks) |
-| `tp next [--parent ID] [--start [--branch] [--brief]]` | Return the single highest-priority ready task (priority, then id); exit 3 if none. `--start` (0.10.0) claims it as `tp start` would |
+| `tp next [--parent ID] [--start [--branch] [--brief]]` | Return the single highest-priority ready task (priority, then a focused milestone's work, then id); exit 3 if none. `--start` (0.10.0) claims it as `tp start` would |
 | `tp start ID [--branch]` | `todo`/`blocked` → `doing`; sets `started_at`; `--branch` (0.3.0) cuts its branch |
 | `tp preflight` | Preconditions: a clean tree, not on `main_ref`, the project's commands (0.3.0) |
 | `tp done ID [--commit SHA \| --commit-head] [--skip-verify --reason TEXT]` | Run verify gate (section 5), then → `done`; `--fold-plan` (0.10.0) amends `.plan/` into the work commit |

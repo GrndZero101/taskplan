@@ -15,7 +15,7 @@ old top-level names still run, hidden from both.
 | `tp projects list\|add\|rm\|base\|check\|refresh` | This host's registry of projects (see [Projects on this host](projects.md#projects-on-this-host)) |
 | `tp add TITLE [--kind K] [--parent \| --inbox] [--park] [--dep ID]... [--priority N] [--verify CMD] [--accept TEXT]... [--doc ID]... [--ref PATH]... [--tag T]... [--meta k=v]... [--desc TEXT \| --desc-file PATH] [--owner agent\|human]` | Create a task; prints its id |
 | `tp add --from-file tasks.yaml` | Bulk-create from YAML or JSON; `key` names let tasks refer to each other; `meta` is a mapping or a list of `key=value` strings |
-| `tp next [--parent ID] [--start [--branch] [--brief]]` | The single highest-priority ready task (priority, then id); `--start` claims it as `tp start ID` would, `--brief` then prints its brief |
+| `tp next [--parent ID] [--start [--branch] [--brief]]` | The single highest-priority ready task (priority, then a focused milestone's work, then id); `--start` claims it as `tp start ID` would, `--brief` then prints its brief |
 | `tp start ID [--force] [--branch]` | `todo`/`blocked` → `doing`; `--branch` cuts the task's branch first |
 | `tp done ID [--commit SHA \| --commit-head] [--skip-verify --reason TEXT] [--force-start] [--timeout S] [--commit-plan \| --fold-plan]` | Verify gate, then → `done`; `--commit-plan` commits `.plan/`, `--fold-plan` amends it into the work commit; names the next task |
 | `tp approve ID [--note TEXT] [--timeout S] [--commit-plan]` | Close a checkpoint, as a person at a terminal; names the next task |

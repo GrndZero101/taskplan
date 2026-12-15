@@ -2,7 +2,9 @@
 
 `focus` and `unfocus` change the `focus` field of milestones inside an open transaction, writing a
 `focus` or `unfocus` event for each one that changes. Focusing an already focused milestone writes
-nothing, so the scope baseline (`scope.py`) is kept. Focus changes no other behaviour.
+nothing, so the scope baseline (`scope.py`) is kept. Beyond the views, focus changes one thing:
+`queries.ready_tasks` puts a focused milestone's work first within a priority, so `tp task next`
+offers it first.
 """
 
 from collections.abc import Callable, Mapping, Sequence

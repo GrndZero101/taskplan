@@ -210,7 +210,8 @@ This repo tracks work with `tp` (see the taskplan skill). Never keep plans only 
   (and any checkpoint) as a person's task: numbered steps with copy-paste commands, checked
   against current docs; see the skill's reference/owner.md.
 - `tp tree` shows where each milestone stands; `tp mine` what waits on the owner. A focused
-  milestone is what the owner wants finished: suggest its work first.
+  milestone is what the owner wants finished: `tp task next` offers its work first within a
+  priority.
 - `tp ui` is the owner's screen, not yours; point them to it for what waits on them.
 - Never stop to ask the owner: record questions with `tp question ask ID "..."` and carry on.
 - Never edit .plan/*.jsonl by hand.

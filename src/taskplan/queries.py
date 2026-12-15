@@ -6,9 +6,11 @@ caller resolves (`waits.unsatisfied`) and which are never ready.
 """
 
 import dataclasses
+import functools
 from collections.abc import Collection, Mapping, Sequence
 
 from .decision_feed import waiting_counts
+from .focusing import focused_ids
 from .models import Kind, Owner, Status, Task, id_sort_key
 from .parked import is_parked
 from .progress import Progress, project_progress
@@ -17,9 +19,14 @@ from .taskstate import State, state_of
 from .transitions import effective_owner, is_awaiting_approval, is_ready
 
 
-def _ready_sort_key(task: Task) -> tuple[int, tuple[str, int]]:
-    """Return the key that orders ready tasks by priority (0 first), then by id."""
-    return (task.priority, id_sort_key(task.id))
+def _in_focus(task: Task, focused: Collection[str]) -> bool:
+    """Return True when `task` is a focused milestone or one of its children."""
+    return task.id in focused or task.parent in focused
+
+
+def _ready_sort_key(task: Task, focused: Collection[str]) -> tuple[int, bool, tuple[str, int]]:
+    """Return the key that orders ready tasks by priority (0 first), then focus first, then id."""
+    return (task.priority, not _in_focus(task, focused), id_sort_key(task.id))
 
 
 def ready_tasks(
@@ -27,20 +34,24 @@ def ready_tasks(
 ) -> list[Task]:
     """Return every ready task, highest priority first, optionally only under one milestone.
 
+    Within a priority, the work of a focused milestone comes first: focus is the owner's signal
+    of what they want finished. It orders and never limits; priority still outranks it.
+
     Args:
         tasks: Every task, by id.
         parent: The id of a milestone to limit the tasks to, or None for all.
         held: The ids of the tasks waiting on another project.
 
     Returns:
-        The ready tasks, by priority then id.
+        The ready tasks, by priority, then focused work first, then id.
     """
     ready = [
         task
         for task in tasks.values()
         if is_ready(task, tasks, held) and (parent is None or parent in {task.parent, task.id})
     ]
-    return sorted(ready, key=_ready_sort_key)
+    focused = frozenset(focused_ids(tasks))
+    return sorted(ready, key=functools.partial(_ready_sort_key, focused=focused))
 
 
 def next_task(

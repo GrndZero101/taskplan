@@ -23,7 +23,7 @@ drive to completion; neither the owner nor the agent is restricted by it.
    what state the task is in and who holds it, each milestone with a health line. Terminal first.
 2. `tp tree --json`: the same structure for an agent, and later for a TUI and an HTML page.
 3. `focus`: the owner marks the milestones being driven to completion. Focus is shown — first in
-   the tree, in the session brief — and changes nothing else.
+   the tree, in the session brief — and, within a priority, `tp next` offers its work first.
 4. `owner`: who has to do a task, `agent` or `human`, so the owner's own work stops masquerading
    as `blocked`.
 5. Scope growth: how many tasks a focused milestone has gained since it was focused.
@@ -32,11 +32,12 @@ drive to completion; neither the owner nor the agent is restricted by it.
 7. A refusal over unfinished dependencies says what the whole chain is waiting on, and who holds
    each piece — so `tp approve C-0006` never again answers just "depends on unfinished T-0040".
 
-**Non-goals (this spec):** any limit on what can be started — `tp next` does not prefer focused
-milestones; markdown export of the tree (`tp export tree`); an HTML page; `--all-projects` for the
-tree; the TUI (piece 4); named people or agent roles as owners. Each is a follow-up (section 9)
-and nothing here should make it harder. Every structure this spec adds — the tree, a task's state,
-the queue — is built once as dataclasses and is what the TUI will read.
+**Non-goals (this spec):** any limit on what can be started — `tp next` orders focused work first
+within a priority, but never refuses other work; markdown export of the tree (`tp export tree`); an
+HTML page; `--all-projects` for the tree; the TUI (piece 4); named people or agent roles as owners.
+Each is a follow-up (section 9) and nothing here should make it harder. Every structure this spec
+adds — the tree, a task's state, the queue — is built once as dataclasses and is what the TUI will
+read.
 
 **Anti-goal:** a view that needs reading glasses. If the tree for a 54-task store does not fit a
 normal terminal's height with done work folded away, it has failed even if every field is right.
@@ -92,8 +93,10 @@ data: the first write of `owner: "human"` registers the store feature `owner` in
   is the milestone to focus". Focusing a closed milestone: `E_TRANSITION`.
 - Closing a milestone (`tp done`, `tp cancel`) clears `focus` in the same write; reopening does
   not restore it.
-- Focus changes no other behaviour, so it registers no feature; older `tp` keeps it as an unknown
-  field on every rewrite.
+- Beyond the views, focus changes only the order of ready tasks: within a priority, the focused
+  milestone and its children come first (`queries.ready_tasks`), so `tp next`, `tp status`'s
+  `next` and the `next` that `tp done` prints offer them first. It limits nothing, so it registers
+  no feature; older `tp` keeps it as an unknown field on every rewrite and orders as before.
 
 It lives on the milestone rather than in `config.toml` for two reasons: a new setting would make
 every older `tp` refuse the store (settings are strict), and the event log then records when
@@ -352,13 +355,13 @@ The owner does these; do not start them unless asked.
 Both are omitted when empty and both count against `brief_max_chars` like the rest. The skill and
 CLAUDE.md snippet in `assets/` mention `tp tree`, `tp mine`, `owner` (mark a task the owner must do
 `--owner human`, and write it with piece 1's steps), and that focus is the owner's signal of what
-they want finished — a reason to suggest focused work first, not a rule.
+they want finished — `tp next` offers its work first within a priority, and it limits nothing.
 
 ## 8. Compatibility
 
 | Uses | Needs | Why |
 | --- | --- | --- |
-| `focus` (next release) | 0.2.0 | older versions keep it as an unknown field; it changes no behaviour |
+| `focus` (next release) | 0.2.0 | older versions keep it as an unknown field; it only orders `tp next` |
 | `owner: "human"` (next release) | the next release to write | registers `features = ["owner"]`; 0.3.0–0.4.0 refuse writes with `E_STORE_FEATURE`, 0.2.0 refuses the key |
 
 A store using neither is written exactly as 0.4.0 writes it. `tp features` lists both; README's

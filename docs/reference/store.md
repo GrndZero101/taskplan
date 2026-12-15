@@ -38,7 +38,7 @@ Every 0.3.0 feature is off by default, and a store that uses none of them is wri
 | Questions, sign-offs, fix rounds, allowed paths, runs (`runs.jsonl`, and `run` on events) | 0.2.0 | 0.2.0 reads them as unknown fields and keeps them on every rewrite; it only cannot act on them, and the events it writes during a run do not carry the run's id |
 | `visibility` (0.4.0) | 0.4.0 to read or write | 0.3.0 refuses a `config.toml` naming a setting it does not know |
 | A task with `waits_on` (0.4.0) | 0.4.0 to write | it registers `features = ["waits-on"]`; 0.3.0 refuses writes with `E_STORE_FEATURE`, 0.2.0 refuses the key |
-| `focus` on a milestone (0.5.0) | 0.2.0 | older versions keep it as an unknown field; it changes no behaviour |
+| `focus` on a milestone (0.5.0) | 0.2.0 | older versions keep it as an unknown field; it only orders `tp next`, so ignoring it is safe |
 | `owner: "human"` (0.5.0) | 0.5.0 to write | it registers `features = ["owner"]`; 0.3.0–0.4.0 refuse writes with `E_STORE_FEATURE`, 0.2.0 refuses the key |
 | `replaced_by` on a cancelled task (0.5.0) | 0.2.0 | older versions keep it as an unknown field; it is informational, and the dependencies it moved are ordinary ones |
 | A `[launch]` table in the project registry (0.5.0) | 0.5.0 on that host | 0.4.0 refuses a registry holding a table it does not know; a host runs one `tp` |
