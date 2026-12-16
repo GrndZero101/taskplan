@@ -134,7 +134,7 @@ KNOWN: tuple[Feature, ...] = (
         name="focus",
         introduced="0.5.0",
         switch="data",
-        summary="tp plan focus marks milestones to finish; a view, safe for an older tp to ignore",
+        summary="tp plan focus marks milestones to finish; next offers their work first; safe to ignore",
     ),
     Feature(
         name="owner",

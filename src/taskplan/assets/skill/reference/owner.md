@@ -8,8 +8,8 @@ A task only the owner can do — plug something in, decide, sign in somewhere �
 owner, ranked by what it frees; `tp plan unlock M-ID` shows what stands between a milestone and
 done, across projects; `tp tree` shows every milestone, its health and who holds each task. A
 focused milestone (`★ focus` in the tree, "### Focus" in the session brief) is the owner's signal of
-what they want finished: suggest its work first. It is not a rule, and never limits what you may
-start.
+what they want finished: `tp task next` offers its work before other work of the same priority. It
+orders, and never limits what you may start.
 
 When `tp task start`, `tp task done` or `tp task approve` refuses with `E_DEPS_NOT_DONE`,
 `details.frontier` says what the whole chain is waiting on: `agent` ids are work you can take now;

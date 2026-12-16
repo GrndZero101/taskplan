@@ -542,7 +542,7 @@ class Task(BaseModel):
     replaced_by: list[str] = Field(default_factory=list)
     # Who has to do it; only `human` is stored, `agent` is the default (0.5.0).
     owner: Owner | None = None
-    # A milestone the owner is driving to completion; a view only, changes nothing (0.5.0).
+    # A milestone the owner is driving to completion (0.5.0); `tp task next` offers its work first.
     focus: bool = False
     # Set while the task is parked: off the critical path, under the Parked milestone (0.8.0).
     parked: Parked | None = None

@@ -42,7 +42,9 @@ its `milestones`, each `{id, title, status, focus, progress, health}`.
 **Focus** is the owner's mark on the milestones being driven to completion: `tp focus M-0002`,
 `tp unfocus M-0002`, `tp unfocus --all`. It is shown first in the tree and in the session brief,
 with how much the milestone has grown since (`scope 8 at focus · +3 since 2026-11-30`, from the
-event log), and changes nothing else: `tp next` does not prefer it. Closing a milestone clears it.
+event log). `tp next` offers a focused milestone's work before other work of the same priority;
+priority still comes first, and focus never limits what can be started. Closing a milestone clears
+it.
 
 **Progress** answers where a project stands, in two figures. *Overall* is done out of all the work,
 so a growing backlog shows as a figure that stalls or falls; *focus* is done out of the work under

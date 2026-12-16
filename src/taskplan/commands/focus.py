@@ -49,7 +49,7 @@ def _focused(rt: Runtime) -> list[str]:
 
 
 def focus_command(ctx: typer.Context, ids: MilestoneIdsArg) -> None:
-    """Focus milestones: shown first in the tree and the session brief; changes nothing else."""
+    """Focus milestones: shown first in the tree and the brief; `tp task next` offers their work first."""
     rt = runtime(ctx)
     changed = actions.focus(rt, actions.Focus(rt.settings.project, tuple(ids)))
     _report(rt, "focused", changed)

@@ -10,4 +10,4 @@ claude_skill_scope = "user"
 require_parent = "all"
 claude_stop_hook = false
 claude_loop_script = false
-features = ["decisions", "owner", "parked", "status-since"]
+features = ["status-since"]

@@ -8,6 +8,7 @@ import pytest
 
 from taskplan.hooks import session_brief
 from taskplan.models import Event, Kind, Task
+from taskplan.queries import ready_tasks
 from taskplan.scope import Scope, scope_of
 from tests.helpers import OK_CMD, Runner
 
@@ -125,3 +126,29 @@ def test_features_lists_focus(tp: Runner, store_root: Path) -> None:
     del store_root
     names = {row["name"] for row in tp("features").data["features"]}
     assert {"focus", "owner"} <= names
+
+
+def test_next_prefers_focused_milestone_on_equal_priority(tp: Runner, store_root: Path) -> None:
+    del store_root
+    tp("add", "A", "--kind", "milestone")
+    tp("add", "B", "--kind", "milestone")
+    tp("add", "A work", "--parent", "M-0001")
+    tp("add", "B work", "--parent", "M-0002")
+    assert tp("next").data["id"] == "T-0001"
+    tp("focus", "M-0002")
+    assert tp("next").data["id"] == "T-0002"
+    assert tp("status").data["next"] == "T-0002"
+
+
+def test_ready_order_is_priority_then_focus_then_id() -> None:
+    tasks = {
+        "M-0001": _task("M-0001"),
+        "M-0002": _task("M-0002", focus=True),
+        "T-0001": _task("T-0001", parent="M-0001", priority=0),
+        "T-0002": _task("T-0002", parent="M-0001", priority=1),
+        "T-0003": _task("T-0003", parent="M-0002", priority=1),
+        "T-0004": _task("T-0004", parent="M-0002", priority=2),
+        "T-0005": _task("T-0005", priority=1),
+    }
+    ready = [task.id for task in ready_tasks(tasks) if task.kind is not Kind.milestone]
+    assert ready == ["T-0001", "T-0003", "T-0002", "T-0005", "T-0004"]
